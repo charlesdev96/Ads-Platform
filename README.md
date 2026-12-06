@@ -329,11 +329,12 @@ Create a free [Grafana Cloud account](https://grafana.com/auth/sign-up/create-us
 
 ## Course Material
 
-| Topic                                  | Link                                                                    |
-| -------------------------------------- | ----------------------------------------------------------------------- |
-| Docker Compose                         | [sbcode.net/iac/docker-compose](https://sbcode.net/iac/docker-compose/) |
-| AWS Foundations & Terraform            | [sbcode.net/iac/aws-terraform](https://sbcode.net/iac/aws-terraform/)   |
-| ECS/Fargate Deployment                 | [sbcode.net/iac/ecs-fargate](https://sbcode.net/iac/ecs-fargate/)       |
-| RDS PostgreSQL & Persistent Cloud Data | [sbcode.net/iac/rds-postgresql](https://sbcode.net/iac/rds-postgresql/) |
-| CI/CD with GitHub Actions              | [sbcode.net/iac/github-actions](https://sbcode.net/iac/github-actions/) |
-| Observability & Monitoring             | [sbcode.net/iac/observability](https://sbcode.net/iac/observability/)   |
+| Topic                                       | Link                                                                    |
+| ------------------------------------------- | ----------------------------------------------------------------------- |
+| Docker Compose                              | [sbcode.net/iac/docker-compose](https://sbcode.net/iac/docker-compose/) |
+| AWS Foundations & Terraform                 | [sbcode.net/iac/aws-terraform](https://sbcode.net/iac/aws-terraform/)   |
+| ECS/Fargate Deployment                      | [sbcode.net/iac/ecs-fargate](https://sbcode.net/iac/ecs-fargate/)       |
+| RDS PostgreSQL & Persistent Cloud Data      | [sbcode.net/iac/rds-postgresql](https://sbcode.net/iac/rds-postgresql/) |
+| CI/CD with GitHub Actions                   | [sbcode.net/iac/github-actions](https://sbcode.net/iac/github-actions/) |
+| Observability & Monitoring                  | [sbcode.net/iac/observability](https://sbcode.net/iac/observability/)   |
+| Cloudflare, TLS, CDN & Production Hardening | [sbcode.net/iac/cloudflare](https://sbcode.net/iac/cloudflare/)         |
