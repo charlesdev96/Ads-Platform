@@ -18,6 +18,10 @@ A minimal Python (FastAPI) application used as a hands-on project while learning
 - [4. Run the App Locally](#4-run-the-app-locally)
 - [5. AWS Foundations](#5-aws-foundations)
 - [6. Install Terraform](#6-install-terraform)
+- [7. Push the Image to Amazon ECR](#7-push-the-image-to-amazon-ecr)
+- [8. RDS PostgreSQL & Persistent Cloud Data](#8-rds-postgresql--persistent-cloud-data)
+- [9. CI/CD with GitHub Actions](#9-cicd-with-github-actions)
+- [Course Material](#course-material)
 
 ---
 
@@ -137,12 +141,6 @@ Open [http://localhost:8000](http://localhost:8000) in your browser.
 docker compose up --build
 ```
 
-Login to docker: aws ecr get-login-password --region eu-north-1 | docker login --username AWS --password-stdin 865526620336.dkr.ecr.eu-north-1.amazonaws.com
-
-Docker tag: docker tag ads-platform-web:latest 865526620336.dkr.ecr.eu-north-1.amazonaws.com/ads-platform:latest
-
-push image: docker push 865526620336.dkr.ecr.eu-north-1.amazonaws.com/ads-platform:latest
-
 ---
 
 ## 5. AWS Foundations
@@ -220,18 +218,96 @@ sudo apt update && sudo apt install -y terraform
 terraform version
 ```
 
-RDS PostgreSQL & Persistent Cloud Data
-Final Architecture
-By the end of this lesson:
+---
 
-Internet
-↓
-Application Load Balancer
-↓
-ECS/Fargate Tasks
-↓
-AWS RDS PostgreSQL
+## 7. Push the Image to Amazon ECR
 
-Important Security Concept
-Notice:
-No public internet access to PostgreSQL
+Set your AWS account details as variables (so the commands below work for any account):
+
+```bash
+export AWS_REGION=eu-north-1
+export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+export ECR_REGISTRY=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+```
+
+Log Docker in to ECR:
+
+```bash
+aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+```
+
+Tag the image built by Docker Compose and push it:
+
+```bash
+docker tag ads-platform-web:latest $ECR_REGISTRY/ads-platform:latest
+docker push $ECR_REGISTRY/ads-platform:latest
+```
+
+> [!TIP]
+> Run `docker compose build` first if the `ads-platform-web` image doesn't exist yet. Check with `docker images`.
+
+---
+
+## 8. RDS PostgreSQL & Persistent Cloud Data
+
+### Final Architecture
+
+By the end of this lesson, the app runs on ECS Fargate and stores its data in a managed PostgreSQL database on Amazon RDS:
+
+```mermaid
+flowchart TD
+    A[🌐 Internet] --> B[Application Load Balancer]
+    B --> C[ECS / Fargate Tasks]
+    C --> D[(Amazon RDS PostgreSQL)]
+
+    subgraph Private Subnets
+        D
+    end
+```
+
+### Important Security Concept
+
+> [!IMPORTANT]
+> **PostgreSQL has no public internet access.**
+>
+> - The RDS instance is created with `publicly_accessible = false`.
+> - It lives in **private subnets** (`10.0.11.0/24`, `10.0.12.0/24`) with no route to the internet.
+> - Its security group only allows port `5432` from the **ECS tasks' security group**, so nothing else can connect to it.
+
+---
+
+## 9. CI/CD with GitHub Actions
+
+📖 **Lesson:** [sbcode.net/iac/github-actions](https://sbcode.net/iac/github-actions/)
+
+Every push to `main` runs the [Deploy to ECS](.github/workflows/deploy.yaml) workflow:
+
+```mermaid
+flowchart LR
+    A[Push to main] --> B[Build Docker image]
+    B --> C[Push to Amazon ECR]
+    C --> D[Register new task definition]
+    D --> E[Update ECS service]
+```
+
+### Required GitHub Secrets
+
+Add these in **Settings → Secrets and variables → Actions**:
+
+| Secret                  | Description                                                       |
+| ----------------------- | ----------------------------------------------------------------- |
+| `AWS_ACCESS_KEY_ID`     | Access key for the IAM user used by the pipeline                  |
+| `AWS_SECRET_ACCESS_KEY` | Secret key for that IAM user                                      |
+| `ECR_REGISTRY`          | Your registry, e.g. `<account-id>.dkr.ecr.<region>.amazonaws.com` |
+
+---
+
+## Course Material
+
+| Topic                                  | Link                                                                    |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| Docker Compose                         | [sbcode.net/iac/docker-compose](https://sbcode.net/iac/docker-compose/) |
+| AWS Foundations & Terraform            | [sbcode.net/iac/aws-terraform](https://sbcode.net/iac/aws-terraform/)   |
+| ECS/Fargate Deployment                 | [sbcode.net/iac/ecs-fargate](https://sbcode.net/iac/ecs-fargate/)       |
+| RDS PostgreSQL & Persistent Cloud Data | [sbcode.net/iac/rds-postgresql](https://sbcode.net/iac/rds-postgresql/) |
+| CI/CD with GitHub Actions              | [sbcode.net/iac/github-actions](https://sbcode.net/iac/github-actions/) |
