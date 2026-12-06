@@ -1,3 +1,8 @@
+//cloud watch log group for ecs task
+resource "aws_cloudwatch_log_group" "ecs" {
+  name              = "/ecs/ads-platform"
+  retention_in_days = 7
+}
 resource "aws_ecs_cluster" "main" {
   name = "ads-platform-cluster"
 }
@@ -15,9 +20,18 @@ resource "aws_ecs_task_definition" "app" {
   container_definitions = jsonencode([
     {
       name  = "ads-platform"
-      image = "865526620336.dkr.ecr.eu-north-1.amazonaws.com/ads-platform:latest"
+      image = "865526620336.dkr.ecr.eu-north-1.amazonaws.com/ads-platform:e9bce3f40a2628c87d45b88d0808e6b9ff32e6e9f"
 
       essential = true
+
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          "awslogs-group"         = aws_cloudwatch_log_group.ecs.name
+          "awslogs-region"        = "<REGION>"
+          "awslogs-stream-prefix" = "ecs"
+        }
+      }
 
       portMappings = [
         {
@@ -47,3 +61,5 @@ resource "aws_ecs_task_definition" "app" {
     }
   ])
 }
+
+

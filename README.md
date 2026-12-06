@@ -21,6 +21,7 @@ A minimal Python (FastAPI) application used as a hands-on project while learning
 - [7. Push the Image to Amazon ECR](#7-push-the-image-to-amazon-ecr)
 - [8. RDS PostgreSQL & Persistent Cloud Data](#8-rds-postgresql--persistent-cloud-data)
 - [9. CI/CD with GitHub Actions](#9-cicd-with-github-actions)
+- [10. Observability & Monitoring](#10-observability--monitoring)
 - [Course Material](#course-material)
 
 ---
@@ -300,6 +301,30 @@ Add these in **Settings → Secrets and variables → Actions**:
 | `AWS_SECRET_ACCESS_KEY` | Secret key for that IAM user                                      |
 | `ECR_REGISTRY`          | Your registry, e.g. `<account-id>.dkr.ecr.<region>.amazonaws.com` |
 
+### Keep Terraform in Sync with the Deployed Image
+
+The pipeline deploys a new image tag (the commit SHA) on every push, but the image in [ecs.tf](terraform/aws/ecs.tf) is hardcoded. Before running `terraform apply`, look up the image ECS is currently running:
+
+```bash
+aws ecs describe-task-definition \
+  --task-definition ads-platform-task \
+  --query 'taskDefinition.containerDefinitions[0].image' \
+  --output text
+```
+
+Then update the `image` value in `ecs.tf` to match.
+
+> [!WARNING]
+> If you apply with an old image tag, Terraform registers a task definition that points back to an older version of the app.
+
+---
+
+## 10. Observability & Monitoring
+
+📖 **Lesson:** [sbcode.net/iac/observability](https://sbcode.net/iac/observability/)
+
+Create a free [Grafana Cloud account](https://grafana.com/auth/sign-up/create-user?refCode=gr83y6yqNccjKnX) and connect it to Amazon CloudWatch to build dashboards and alerts for the app running on ECS.
+
 ---
 
 ## Course Material
@@ -311,3 +336,4 @@ Add these in **Settings → Secrets and variables → Actions**:
 | ECS/Fargate Deployment                 | [sbcode.net/iac/ecs-fargate](https://sbcode.net/iac/ecs-fargate/)       |
 | RDS PostgreSQL & Persistent Cloud Data | [sbcode.net/iac/rds-postgresql](https://sbcode.net/iac/rds-postgresql/) |
 | CI/CD with GitHub Actions              | [sbcode.net/iac/github-actions](https://sbcode.net/iac/github-actions/) |
+| Observability & Monitoring             | [sbcode.net/iac/observability](https://sbcode.net/iac/observability/)   |
