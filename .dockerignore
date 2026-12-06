@@ -10,3 +10,10 @@ __pycache__
 *.tfstate
 *.tfstate.backup
 /aws/
+terraform/
+docs/
+.github/
+README.md
+LICENSE
+Dockerfile
+docker-compose.yml
