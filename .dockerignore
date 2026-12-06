@@ -17,3 +17,4 @@ README.md
 LICENSE
 Dockerfile
 docker-compose.yml
+terraform.tfvars

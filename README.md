@@ -23,16 +23,16 @@ A minimal Python (FastAPI) application used as a hands-on project while learning
 
 ## What You'll Learn
 
-| Area | Topics |
-|---|---|
-| **Cloud (AWS)** | IAM, VPC, Subnets, Route Tables, Internet Gateways, Security Groups, ECS, Fargate, ECR, ALB, RDS, CloudWatch |
-| **Infrastructure as Code** | Terraform, Cloud Architecture, Infrastructure Security |
-| **Containers** | Docker, Docker Compose, Container Networking |
-| **CI/CD** | GitHub, GitHub Actions, Continuous Deployment, Rolling Deployments, Deployment Automation |
-| **Networking & Edge** | DNS, HTTPS, TLS/SSL, Cloudflare, CDN |
-| **Observability & SRE** | Grafana, Monitoring & Alerting, Production Debugging, Production Hardening, Secure HTTP Headers |
-| **Application** | Python, FastAPI, PostgreSQL, SQLite, Environment Variables |
-| **Developer Workflow** | Linux & WSL, VS Code Remote Development, Git Branching & Pull Requests |
+| Area                       | Topics                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Cloud (AWS)**            | IAM, VPC, Subnets, Route Tables, Internet Gateways, Security Groups, ECS, Fargate, ECR, ALB, RDS, CloudWatch |
+| **Infrastructure as Code** | Terraform, Cloud Architecture, Infrastructure Security                                                       |
+| **Containers**             | Docker, Docker Compose, Container Networking                                                                 |
+| **CI/CD**                  | GitHub, GitHub Actions, Continuous Deployment, Rolling Deployments, Deployment Automation                    |
+| **Networking & Edge**      | DNS, HTTPS, TLS/SSL, Cloudflare, CDN                                                                         |
+| **Observability & SRE**    | Grafana, Monitoring & Alerting, Production Debugging, Production Hardening, Secure HTTP Headers              |
+| **Application**            | Python, FastAPI, PostgreSQL, SQLite, Environment Variables                                                   |
+| **Developer Workflow**     | Linux & WSL, VS Code Remote Development, Git Branching & Pull Requests                                       |
 
 ---
 
@@ -137,6 +137,12 @@ Open [http://localhost:8000](http://localhost:8000) in your browser.
 docker compose up --build
 ```
 
+Login to docker: aws ecr get-login-password --region eu-north-1 | docker login --username AWS --password-stdin 865526620336.dkr.ecr.eu-north-1.amazonaws.com
+
+Docker tag: docker tag ads-platform-web:latest 865526620336.dkr.ecr.eu-north-1.amazonaws.com/ads-platform:latest
+
+push image: docker push 865526620336.dkr.ecr.eu-north-1.amazonaws.com/ads-platform:latest
+
 ---
 
 ## 5. AWS Foundations
@@ -213,3 +219,19 @@ Install and verify:
 sudo apt update && sudo apt install -y terraform
 terraform version
 ```
+
+RDS PostgreSQL & Persistent Cloud Data
+Final Architecture
+By the end of this lesson:
+
+Internet
+↓
+Application Load Balancer
+↓
+ECS/Fargate Tasks
+↓
+AWS RDS PostgreSQL
+
+Important Security Concept
+Notice:
+No public internet access to PostgreSQL
