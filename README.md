@@ -22,6 +22,7 @@ A minimal Python (FastAPI) application used as a hands-on project while learning
 - [8. RDS PostgreSQL & Persistent Cloud Data](#8-rds-postgresql--persistent-cloud-data)
 - [9. CI/CD with GitHub Actions](#9-cicd-with-github-actions)
 - [10. Observability & Monitoring](#10-observability--monitoring)
+- [11. Cloudflare, TLS, CDN & Production Hardening](#11-cloudflare-tls-cdn--production-hardening)
 - [Course Material](#course-material)
 
 ---
@@ -327,13 +328,43 @@ Create a free [Grafana Cloud account](https://grafana.com/auth/sign-up/create-us
 
 ---
 
+## 11. Cloudflare, TLS, CDN & Production Hardening
+
+📖 **Lesson:** [sbcode.net/iac/cloudflare](https://sbcode.net/iac/cloudflare/)
+
+### Final Production Architecture
+
+With Cloudflare in front, the full production stack looks like this:
+
+```mermaid
+flowchart TD
+    U[👥 Users] --> CF[Cloudflare CDN + Security]
+    CF --> ALB[AWS Application Load Balancer<br/>HTTPS]
+    ALB --> ECS[ECS / Fargate]
+    ECS --> RDS[(RDS PostgreSQL)]
+
+    ECS -.metrics & logs.-> CW[CloudWatch + Grafana]
+    RDS -.metrics.-> CW
+```
+
+| Layer               | Responsibility                                          |
+| ------------------- | ------------------------------------------------------- |
+| **Cloudflare**      | DNS, CDN caching, TLS at the edge, DDoS & bot protection |
+| **ALB**             | HTTPS termination and routing traffic to healthy tasks  |
+| **ECS / Fargate**   | Runs the FastAPI containers                             |
+| **RDS PostgreSQL**  | Persistent data in private subnets                      |
+| **CloudWatch + Grafana** | Metrics, logs, dashboards and alerting             |
+
+---
+
 ## Course Material
 
-| Topic                                  | Link                                                                    |
-| -------------------------------------- | ----------------------------------------------------------------------- |
-| Docker Compose                         | [sbcode.net/iac/docker-compose](https://sbcode.net/iac/docker-compose/) |
-| AWS Foundations & Terraform            | [sbcode.net/iac/aws-terraform](https://sbcode.net/iac/aws-terraform/)   |
-| ECS/Fargate Deployment                 | [sbcode.net/iac/ecs-fargate](https://sbcode.net/iac/ecs-fargate/)       |
-| RDS PostgreSQL & Persistent Cloud Data | [sbcode.net/iac/rds-postgresql](https://sbcode.net/iac/rds-postgresql/) |
-| CI/CD with GitHub Actions              | [sbcode.net/iac/github-actions](https://sbcode.net/iac/github-actions/) |
-| Observability & Monitoring             | [sbcode.net/iac/observability](https://sbcode.net/iac/observability/)   |
+| Topic                                       | Link                                                                    |
+| ------------------------------------------- | ----------------------------------------------------------------------- |
+| Docker Compose                              | [sbcode.net/iac/docker-compose](https://sbcode.net/iac/docker-compose/) |
+| AWS Foundations & Terraform                 | [sbcode.net/iac/aws-terraform](https://sbcode.net/iac/aws-terraform/)   |
+| ECS/Fargate Deployment                      | [sbcode.net/iac/ecs-fargate](https://sbcode.net/iac/ecs-fargate/)       |
+| RDS PostgreSQL & Persistent Cloud Data      | [sbcode.net/iac/rds-postgresql](https://sbcode.net/iac/rds-postgresql/) |
+| CI/CD with GitHub Actions                   | [sbcode.net/iac/github-actions](https://sbcode.net/iac/github-actions/) |
+| Observability & Monitoring                  | [sbcode.net/iac/observability](https://sbcode.net/iac/observability/)   |
+| Cloudflare, TLS, CDN & Production Hardening | [sbcode.net/iac/cloudflare](https://sbcode.net/iac/cloudflare/)         |
